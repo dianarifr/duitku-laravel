@@ -38,7 +38,9 @@
                             method="POST"
                             action="{{ route('recurring.pay', $recurring['id']) }}"
                             class="shrink-0"
-                            onsubmit="return confirm('Catat tagihan ini sebagai pengeluaran hari ini?')"
+                            data-confirm-payment
+                            data-note="{{ $recurring['note'] }}"
+                            data-amount="{{ Currency::rupiah($recurring['amount']) }}"
                         >
                             @csrf
                             <button type="submit" class="btn btn-primary min-h-9 shrink-0 gap-1.5 px-3 text-xs">

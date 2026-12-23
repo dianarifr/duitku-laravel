@@ -55,6 +55,25 @@ class RecurringPaymentTest extends TestCase
         ], $overrides));
     }
 
+    public function test_dashboard_memakai_modal_konfirmasi_bukan_confirm_browser(): void
+    {
+        Carbon::setTestNow('2026-12-23 10:00:00');
+
+        $user = $this->makeUser('Budi', 'budi@example.com');
+        $this->makeRecurring($user);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('onsubmit="return confirm', false)
+            ->assertSee('data-confirm-payment', false)
+            ->assertSee('data-note="Internet"', false)
+            ->assertSee('data-amount="Rp 300.000"', false)
+            ->assertSee('id="confirm-payment-modal"', false)
+            ->assertSee('Catat tagihan ini?')
+            ->assertSee('Ya, catat');
+    }
+
     public function test_bayar_tagihan_rutin_membuat_transaksi_pengeluaran(): void
     {
         Carbon::setTestNow('2026-12-23 10:00:00');

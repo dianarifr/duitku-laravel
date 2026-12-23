@@ -41,6 +41,88 @@ window.closeRecurringModal = () => {
     }
 };
 
+let pendingPaymentForm = null;
+let confirmPaymentTrigger = null;
+
+window.closeConfirmPayment = () => {
+    const modal = document.getElementById('confirm-payment-modal');
+    if (!modal || modal.classList.contains('hidden')) {
+        return;
+    }
+
+    modal.classList.add('hidden');
+    modal.style.display = 'none';
+    pendingPaymentForm = null;
+
+    if (confirmPaymentTrigger && typeof confirmPaymentTrigger.focus === 'function') {
+        confirmPaymentTrigger.focus();
+    }
+    confirmPaymentTrigger = null;
+};
+
+function openConfirmPayment(form, trigger) {
+    const modal = document.getElementById('confirm-payment-modal');
+    if (!modal) {
+        return false;
+    }
+
+    pendingPaymentForm = form;
+    confirmPaymentTrigger = trigger || document.activeElement;
+
+    const note = document.getElementById('confirm-payment-note');
+    const amount = document.getElementById('confirm-payment-amount');
+    if (note) {
+        note.textContent = form.dataset.note || 'Tagihan rutin';
+    }
+    if (amount) {
+        amount.textContent = form.dataset.amount || '';
+    }
+
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+    document.getElementById('confirm-payment-cancel')?.focus();
+
+    return true;
+}
+
+function initPaymentConfirmModal() {
+    if (!document.getElementById('confirm-payment-modal')) {
+        return;
+    }
+
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm-payment')) {
+            return;
+        }
+
+        event.preventDefault();
+        if (!openConfirmPayment(form, event.submitter || document.activeElement)) {
+            form.submit();
+        }
+    });
+
+    document.getElementById('confirm-payment-cancel')?.addEventListener('click', () => {
+        window.closeConfirmPayment();
+    });
+
+    document.getElementById('confirm-payment-submit')?.addEventListener('click', () => {
+        if (!pendingPaymentForm) {
+            return;
+        }
+
+        const form = pendingPaymentForm;
+        window.closeConfirmPayment();
+        HTMLFormElement.prototype.submit.call(form);
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            window.closeConfirmPayment();
+        }
+    });
+}
+
 function escapeHtml(value) {
     return value.replace(/[&<>"']/g, (char) => ({
         '&': '&amp;',
@@ -100,7 +182,11 @@ window.loadAiCoach = async () => {
 };
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => window.loadAiCoach());
+    document.addEventListener('DOMContentLoaded', () => {
+        initPaymentConfirmModal();
+        window.loadAiCoach();
+    });
 } else {
+    initPaymentConfirmModal();
     window.loadAiCoach();
 }

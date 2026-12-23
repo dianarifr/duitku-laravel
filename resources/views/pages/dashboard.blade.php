@@ -193,7 +193,9 @@
                             method="POST"
                             action="{{ route('recurring.pay', $recurring['id']) }}"
                             class="border-t border-line pt-3"
-                            onsubmit="return confirm('Catat tagihan ini sebagai pengeluaran hari ini?')"
+                            data-confirm-payment
+                            data-note="{{ $recurring['note'] }}"
+                            data-amount="{{ Currency::rupiah($recurring['amount']) }}"
                         >
                             @csrf
                             <button type="submit" class="btn btn-primary min-h-9 w-full gap-1.5 px-3 text-xs">
@@ -303,4 +305,5 @@
 </div>
 
 @include('partials.recurring-modal', ['pendingRecurring' => $pendingRecurring])
+@include('partials.confirm-payment-modal')
 @endsection
