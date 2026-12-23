@@ -257,7 +257,10 @@
                         $color = $category['color'] ?: '#6a6152';
                         $barColor = $isOverBudget ? '#b34a32' : ($category['raw_percentage'] > 80 ? '#b07a2a' : $color);
                     @endphp
-                    <div class="panel flex h-full cursor-pointer flex-col justify-between p-4 transition-colors hover:border-line-strong active:scale-[0.99]">
+                    <a
+                        href="{{ route('laporan', ['category' => $category['id']]) }}"
+                        class="panel flex h-full flex-col justify-between p-4 transition-colors hover:border-line-strong active:scale-[0.99]"
+                    >
                         <div class="mb-4 flex items-center justify-between gap-2">
                             <div class="icon-box" style="background-color: {{ $color }}15; color: {{ $color }};">
                                 {{ $category['icon'] ?? '🏷️' }}
@@ -292,7 +295,7 @@
                                 <div class="h-1.5 w-full"></div>
                             @endif
                         </div>
-                    </div>
+                    </a>
                 @endforeach
             </div>
         @else

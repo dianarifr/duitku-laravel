@@ -151,4 +151,59 @@ class DashboardTest extends TestCase
             ->assertSee('Rp 250.000')
             ->assertDontSee('Rp 5.000.000');
     }
+
+    public function test_kartu_monitoring_budget_menautkan_ke_laporan_filter_kategori(): void
+    {
+        Carbon::setTestNow('2026-12-23 10:00:00');
+
+        $user = $this->makeUser('Budi', 'budi@example.com', 25);
+
+        $food = Category::create([
+            'user_id' => $user->id,
+            'name' => 'Makan',
+            'type' => 'pengeluaran',
+            'icon' => '🍔',
+            'color' => '#3B82F6',
+            'budget' => 500000,
+        ]);
+        $transport = Category::create([
+            'user_id' => $user->id,
+            'name' => 'Transportasi',
+            'type' => 'pengeluaran',
+            'icon' => '🚌',
+            'color' => '#10B981',
+            'budget' => 200000,
+        ]);
+
+        Transaction::create([
+            'user_id' => $user->id,
+            'category_id' => $food->id,
+            'amount' => 100000,
+            'note' => 'Makan siang',
+            'date' => '2026-12-02',
+            'type' => 'pengeluaran',
+            'payment_method' => 'cash',
+        ]);
+        Transaction::create([
+            'user_id' => $user->id,
+            'category_id' => $transport->id,
+            'amount' => 50000,
+            'note' => 'Ojek',
+            'date' => '2026-12-03',
+            'type' => 'pengeluaran',
+            'payment_method' => 'cash',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('href="'.route('laporan', ['category' => $food->id]).'"', false)
+            ->assertSee('href="'.route('laporan', ['category' => $transport->id]).'"', false);
+
+        $this->actingAs($user)
+            ->get(route('laporan', ['category' => $food->id]))
+            ->assertOk()
+            ->assertSee('Makan siang')
+            ->assertDontSee('Ojek');
+    }
 }
