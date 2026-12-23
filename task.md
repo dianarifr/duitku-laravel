@@ -1,6 +1,6 @@
 # Task Duitku (Laravel)
 
-Status terakhir: Task 1 sampai Task 7 selesai; Task 8 dan Task 9 belum dikerjakan.
+Status terakhir: Task 1 sampai Task 8 selesai; Task 9 belum dikerjakan.
 
 ## Task 1 — Fondasi & Dashboard nyata — `[x] SELESAI`
 - [x] Laravel 13 + MySQL + migrasi skema + impor data Supabase (users, profiles, categories, transactions, recurring_transactions).
@@ -50,9 +50,10 @@ Status terakhir: Task 1 sampai Task 7 selesai; Task 8 dan Task 9 belum dikerjaka
 - [x] UI ubah `profiles.payday` (user baru dari Google default `payday=1`).
 - Catatan: tab `Profil` di halaman Pengaturan (`SettingsManager`) memuat pilihan tanggal gajian 1–31, menampilkan siklus aktif, memvalidasi rentang, dan membuat `profiles` bila belum ada (`updateOrCreate` untuk user login). Tanggal 29–31 tetap aman untuk bulan pendek lewat `FinancialCycleService`.
 
-## Task 8 — Pembersihan — `[ ] BELUM`
-- [ ] Hapus `DummyPageController` + data dummy.
-- [ ] Hapus/migrasikan test dummy, update test end-to-end dengan data real.
+## Task 8 — Pembersihan — `[x] SELESAI`
+- [x] Hapus `DummyPageController` + data dummy.
+- [x] Hapus/migrasikan test dummy, update test end-to-end dengan data real.
+- Catatan: `DummyPageController`, view dummy (`kategori`, `transaksi`, `mutasi`), dan komponen `page-header` yang tidak terpakai sudah dihapus. `PreviewPagesTest` dimigrasikan menjadi `AppPagesTest` yang menguji halaman login serta seluruh halaman utama memakai data nyata dan isolasi antar-user.
 
 ## Task 9 — PWA (opsional) — `[ ] BELUM`
 - [ ] Manifest + service worker (bypass `/livewire/update`, POST, logout), ikon.
