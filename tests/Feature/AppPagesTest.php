@@ -27,6 +27,42 @@ class AppPagesTest extends TestCase
             ->assertSee('Masuk dengan Google');
     }
 
+    public function test_pesan_flash_sukses_diteruskan_ke_toast_global(): void
+    {
+        $user = User::create([
+            'name' => 'Budi',
+            'email' => 'budi@example.com',
+            'password' => null,
+        ]);
+        $user->profile()->create(['payday' => 25]);
+
+        $this->actingAs($user)
+            ->withSession(['success' => 'Transaksi berhasil disimpan.'])
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('data-duitku-flash', false)
+            ->assertSee('data-toast-type="success"', false)
+            ->assertSee('data-toast-message="Transaksi berhasil disimpan."', false)
+            ->assertDontSee('class="pointer-events-none fixed inset-x-0 top-4', false);
+    }
+
+    public function test_pesan_flash_gagal_diteruskan_ke_toast_global(): void
+    {
+        $user = User::create([
+            'name' => 'Budi',
+            'email' => 'budi@example.com',
+            'password' => null,
+        ]);
+        $user->profile()->create(['payday' => 25]);
+
+        $this->actingAs($user)
+            ->withSession(['error' => 'Tagihan rutin ini sedang tidak aktif.'])
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('data-toast-type="error"', false)
+            ->assertSee('data-toast-message="Tagihan rutin ini sedang tidak aktif."', false);
+    }
+
     public function test_semua_halaman_utama_menampilkan_data_nyata_user_login(): void
     {
         Carbon::setTestNow('2026-12-23 10:00:00');

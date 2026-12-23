@@ -1,20 +1,6 @@
 @use('App\Support\Currency')
 
 <div class="min-h-screen bg-paper pb-28 font-sans text-ink">
-    @if ($feedback !== '')
-        <div class="fixed inset-x-0 top-4 z-[130] mx-auto max-w-md px-5" role="status">
-            <div
-                class="flex items-start justify-between gap-3 border px-3 py-2 text-xs shadow-sm {{ $feedbackType === 'error' ? 'border-danger/40 text-danger' : 'border-pos/40 text-pos' }}"
-                style="background-color: var(--color-surface);"
-            >
-                <span>{{ $feedback }}</span>
-                <button type="button" wire:click="dismissFeedback" class="shrink-0 text-muted hover:text-ink" aria-label="Tutup notifikasi">
-                    <x-icon name="x" :size="12" :stroke-width="2.5" />
-                </button>
-            </div>
-        </div>
-    @endif
-
     <header class="sticky top-0 z-30 border-b border-line bg-paper px-5 pb-4 pt-8">
         <div class="mb-5 flex items-center justify-between gap-3">
             <div class="flex min-w-0 items-center gap-3">

@@ -129,7 +129,9 @@ class SettingsManagerTest extends TestCase
             ->call('saveCategory')
             ->assertHasNoErrors()
             ->assertSet('showCategoryModal', false)
-            ->assertSet('feedback', 'Kategori baru berhasil disimpan.');
+            ->assertSet('feedback', 'Kategori baru berhasil disimpan.')
+            ->assertDispatched('duitku-toast', message: 'Kategori baru berhasil disimpan.', type: 'success')
+            ->assertDontSee('wire:click="dismissFeedback"', false);
 
         $category = Category::query()->where('user_id', $user->id)->where('name', 'Transportasi')->firstOrFail();
         $this->assertSame('pengeluaran', $category->type);
@@ -227,7 +229,8 @@ class SettingsManagerTest extends TestCase
 
         Livewire::test(SettingsManager::class)
             ->call('deleteCategory', $category->id)
-            ->assertSet('feedback', 'Kategori telah dihapus dari daftar.');
+            ->assertSet('feedback', 'Kategori telah dihapus dari daftar.')
+            ->assertDispatched('duitku-toast', message: 'Kategori telah dihapus dari daftar.', type: 'success');
 
         $this->assertSoftDeleted('categories', ['id' => $category->id]);
     }
@@ -296,7 +299,8 @@ class SettingsManagerTest extends TestCase
 
         Livewire::test(SettingsManager::class)
             ->call('deleteRecurring', $recurring->id)
-            ->assertSet('feedback', 'Pengingat tagihan rutin telah dihapus.');
+            ->assertSet('feedback', 'Pengingat tagihan rutin telah dihapus.')
+            ->assertDispatched('duitku-toast', message: 'Pengingat tagihan rutin telah dihapus.', type: 'success');
 
         $this->assertDatabaseMissing('recurring_transactions', ['id' => $recurring->id]);
         $this->assertSame(0, RecurringTransaction::query()->count());
@@ -344,6 +348,7 @@ class SettingsManagerTest extends TestCase
             ->assertHasNoErrors()
             ->assertSet('payday', '10')
             ->assertSet('feedback', 'Tanggal gajian berhasil disimpan.')
+            ->assertDispatched('duitku-toast', message: 'Tanggal gajian berhasil disimpan.', type: 'success')
             ->assertSee('10 Des - 9 Jan');
 
         $this->assertDatabaseHas('profiles', [

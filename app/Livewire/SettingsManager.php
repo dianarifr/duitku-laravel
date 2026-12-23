@@ -394,6 +394,7 @@ class SettingsManager extends Component
     {
         $this->feedback = $message;
         $this->feedbackType = $type;
+        $this->dispatch('duitku-toast', message: $message, type: $type);
     }
 
     public function render(): View

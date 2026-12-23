@@ -204,6 +204,122 @@ function initConfirmDialog() {
     });
 }
 
+const toastDuration = 5000;
+const toastTransitionMs = 300;
+const toastIcons = {
+    success: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+    error: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>',
+    close: '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+};
+
+function getToastContainer() {
+    let container = document.getElementById('duitku-toast-container');
+
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'duitku-toast-container';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+
+    return container;
+}
+
+function dismissToast(toast) {
+    if (!toast.isConnected || toast.dataset.toastClosing === 'true') {
+        return;
+    }
+
+    toast.dataset.toastClosing = 'true';
+    toast.classList.add('is-leaving');
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        toast.remove();
+        return;
+    }
+
+    window.setTimeout(() => toast.remove(), toastTransitionMs);
+}
+
+window.duitkuToast = (message, options = {}) => {
+    const text = String(message ?? '').trim();
+    if (!text) {
+        return null;
+    }
+
+    options = options || {};
+
+    const type = options.type === 'error' ? 'error' : 'success';
+    const hasDuration = options.duration !== undefined && options.duration !== null;
+    const requestedDuration = Number(options.duration);
+    const duration = hasDuration && Number.isFinite(requestedDuration)
+        ? Math.max(0, requestedDuration)
+        : toastDuration;
+
+    const toast = document.createElement('div');
+    toast.className = 'toast is-entering';
+    toast.dataset.toast = '';
+    toast.dataset.toastType = type;
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+    const body = document.createElement('div');
+    body.className = 'toast-body';
+
+    const icon = document.createElement('span');
+    icon.className = 'toast-icon';
+    icon.innerHTML = toastIcons[type];
+
+    const messageElement = document.createElement('span');
+    messageElement.className = 'toast-message';
+    messageElement.textContent = text;
+    body.append(icon, messageElement);
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'toast-close';
+    close.setAttribute('aria-label', 'Tutup notifikasi');
+    close.innerHTML = toastIcons.close;
+
+    toast.append(body, close);
+    getToastContainer().appendChild(toast);
+
+    // Paksa browser menerapkan keadaan awal sebelum transisi masuk.
+    void toast.offsetWidth;
+    toast.classList.remove('is-entering');
+
+    let timeoutId = null;
+    if (duration > 0) {
+        timeoutId = window.setTimeout(() => dismissToast(toast), duration);
+    }
+
+    close.addEventListener('click', () => {
+        window.clearTimeout(timeoutId);
+        dismissToast(toast);
+    });
+
+    return toast;
+};
+
+function initToastEvents() {
+    const flash = document.querySelector('[data-duitku-flash]');
+
+    if (flash) {
+        window.duitkuToast(flash.dataset.toastMessage, {
+            type: flash.dataset.toastType,
+            duration: toastDuration,
+        });
+        flash.remove();
+    }
+
+    window.addEventListener('duitku-toast', (event) => {
+        const detail = event.detail || {};
+        window.duitkuToast(detail.message, {
+            type: detail.type,
+            duration: detail.duration,
+        });
+    });
+}
+
 function escapeHtml(value) {
     return value.replace(/[&<>"']/g, (char) => ({
         '&': '&amp;',
@@ -265,9 +381,11 @@ window.loadAiCoach = async () => {
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         initConfirmDialog();
+        initToastEvents();
         window.loadAiCoach();
     });
 } else {
     initConfirmDialog();
+    initToastEvents();
     window.loadAiCoach();
 }
