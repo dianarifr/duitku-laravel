@@ -58,7 +58,7 @@
             <button type="submit" class="btn shrink-0 px-4 text-xs">Cari</button>
         </div>
 
-        <details class="group" @if ($hasAdvancedFilter) open @endif>
+        <details class="group">
             <summary class="flex cursor-pointer list-none items-center justify-between border border-line bg-surface px-3 py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
                 <span class="flex items-center gap-2">
                     <x-icon name="sliders-horizontal" :size="14" />

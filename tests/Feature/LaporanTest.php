@@ -152,7 +152,10 @@ class LaporanTest extends TestCase
             ->get(route('laporan', ['category' => $food->id]))
             ->assertOk()
             ->assertSee('Makan siang')
-            ->assertDontSee('Isi bensin');
+            ->assertDontSee('Isi bensin')
+            ->assertDontSee('<details class="group" open', false)
+            ->assertSee('<details class="group">', false)
+            ->assertSee('bg-accent', false);
 
         $this->actingAs($user)
             ->get(route('laporan', ['method' => 'transfer']))
