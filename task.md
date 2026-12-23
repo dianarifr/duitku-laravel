@@ -1,6 +1,6 @@
 # Task Duitku (Laravel)
 
-Status terakhir: Task 1 sampai Task 6 selesai; Task 7 ditunda.
+Status terakhir: Task 1 sampai Task 7 selesai; Task 8 dan Task 9 belum dikerjakan.
 
 ## Task 1 — Fondasi & Dashboard nyata — `[x] SELESAI`
 - [x] Laravel 13 + MySQL + migrasi skema + impor data Supabase (users, profiles, categories, transactions, recurring_transactions).
@@ -46,9 +46,9 @@ Status terakhir: Task 1 sampai Task 6 selesai; Task 7 ditunda.
 - [x] Cache saran sesuai hash budget seperti versi React.
 - Catatan: endpoint `POST /ai-coach` (`AiCoachController`, throttle 10/menit) memakai `critical_budgets` user login; cache server per user + hash kategori/persentase (6 jam default via `GEMINI_CACHE_TTL`), fallback tanpa menyimpan cache saat konfigurasi kosong/gagal, dashboard memuat saran via JS dengan penanda bold aman.
 
-## Task 7 — Pengaturan profil / tanggal gajian — `[ ] DITUNDA`
-- [ ] UI ubah `profiles.payday` (user baru dari Google default `payday=1`).
-- Catatan: ditunda atas permintaan user; belum ada perubahan kode untuk Task 7.
+## Task 7 — Pengaturan profil / tanggal gajian — `[x] SELESAI`
+- [x] UI ubah `profiles.payday` (user baru dari Google default `payday=1`).
+- Catatan: tab `Profil` di halaman Pengaturan (`SettingsManager`) memuat pilihan tanggal gajian 1–31, menampilkan siklus aktif, memvalidasi rentang, dan membuat `profiles` bila belum ada (`updateOrCreate` untuk user login). Tanggal 29–31 tetap aman untuk bulan pendek lewat `FinancialCycleService`.
 
 ## Task 8 — Pembersihan — `[ ] BELUM`
 - [ ] Hapus `DummyPageController` + data dummy.

@@ -59,10 +59,24 @@ class SettingsManager extends Component
 
     public ?string $deleteRecurringId = null;
 
+    public string $payday = '1';
+
+    public function mount(): void
+    {
+        $this->payday = (string) app(FinancialCycleService::class)
+            ->normalizePayday((int) (auth()->user()?->profile?->payday ?? 1));
+    }
+
     public function setTab(string $tab): void
     {
-        if (in_array($tab, ['list', 'recurring'], true)) {
+        if (in_array($tab, ['list', 'recurring', 'profile'], true)) {
             $this->activeTab = $tab;
+
+            if ($tab === 'profile') {
+                $this->payday = (string) app(FinancialCycleService::class)
+                    ->normalizePayday((int) (auth()->user()?->profile?->payday ?? 1));
+                $this->resetValidation();
+            }
         }
     }
 
@@ -281,6 +295,27 @@ class SettingsManager extends Component
         $this->notify('Pengingat tagihan rutin telah dihapus.');
     }
 
+    public function savePayday(): void
+    {
+        $this->validate([
+            'payday' => ['required', 'integer', 'between:1,31'],
+        ], [
+            'payday.required' => 'Tanggal gajian wajib dipilih.',
+            'payday.integer' => 'Tanggal gajian tidak valid.',
+            'payday.between' => 'Tanggal gajian harus antara 1 sampai 31.',
+        ]);
+
+        $user = auth()->user();
+        $payday = (int) $this->payday;
+
+        $user->profile()->updateOrCreate([], ['payday' => $payday]);
+        $user->unsetRelation('profile');
+
+        $this->payday = (string) $payday;
+        $this->resetValidation();
+        $this->notify('Tanggal gajian berhasil disimpan.');
+    }
+
     /**
      * @return array<string, list<mixed>>
      */
@@ -447,6 +482,7 @@ class SettingsManager extends Component
             'recurringTransactions' => $recurringTransactions,
             'categoryOptions' => $categoryOptions,
             'usedByCategory' => $usedByCategory,
+            'cycle' => $cycle,
             'colorOptions' => ['#EF4444', '#F97316', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'],
         ]);
     }

@@ -329,6 +329,70 @@ class SettingsManagerTest extends TestCase
         $this->assertDatabaseCount('recurring_transactions', 0);
     }
 
+    public function test_ubah_tanggal_gajian_profil_sendiri(): void
+    {
+        Carbon::setTestNow('2026-12-23 10:00:00');
+
+        $user = $this->makeUser('Budi', 'budi@example.com', 25);
+
+        $this->actingAs($user);
+
+        Livewire::test(SettingsManager::class)
+            ->assertSet('payday', '25')
+            ->call('setTab', 'profile')
+            ->assertSet('activeTab', 'profile')
+            ->assertSee('Tanggal gajian')
+            ->assertSee('Siklus aktif saat ini')
+            ->assertSee('25 Nov - 24 Des')
+            ->set('payday', '10')
+            ->call('savePayday')
+            ->assertHasNoErrors()
+            ->assertSet('payday', '10')
+            ->assertSet('feedback', 'Tanggal gajian berhasil disimpan.')
+            ->assertSee('10 Des - 9 Jan');
+
+        $this->assertDatabaseHas('profiles', [
+            'user_id' => $user->id,
+            'payday' => 10,
+        ]);
+    }
+
+    public function test_validasi_tanggal_gajian_dan_buat_profil_jika_belum_ada(): void
+    {
+        Carbon::setTestNow('2026-12-23 10:00:00');
+
+        $user = User::create([
+            'name' => 'Budi',
+            'email' => 'budi@example.com',
+            'password' => null,
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(SettingsManager::class)
+            ->call('setTab', 'profile')
+            ->assertSet('payday', '1')
+            ->set('payday', '0')
+            ->call('savePayday')
+            ->assertHasErrors(['payday'])
+            ->set('payday', '32')
+            ->call('savePayday')
+            ->assertHasErrors(['payday']);
+
+        $this->assertDatabaseMissing('profiles', ['user_id' => $user->id]);
+
+        Livewire::test(SettingsManager::class)
+            ->call('setTab', 'profile')
+            ->set('payday', '15')
+            ->call('savePayday')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('profiles', [
+            'user_id' => $user->id,
+            'payday' => 15,
+        ]);
+    }
+
     public function test_tidak_bisa_mengubah_menghapus_atau_toggle_tagihan_rutin_user_lain(): void
     {
         Carbon::setTestNow('2026-12-23 10:00:00');

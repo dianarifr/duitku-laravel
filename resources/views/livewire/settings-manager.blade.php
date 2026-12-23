@@ -24,27 +24,31 @@
                 <h1 class="truncate font-serif text-xl font-semibold tracking-tight text-ink">Pengaturan</h1>
             </div>
 
-            <button
-                type="button"
-                wire:click="{{ $activeTab === 'list' ? 'openCreateCategory' : 'openCreateRecurring' }}"
-                class="btn btn-primary min-h-10 w-10 shrink-0 px-0"
-                aria-label="Tambah"
-            >
-                <x-icon name="plus" :size="20" :stroke-width="2.5" />
-            </button>
+            @if ($activeTab !== 'profile')
+                <button
+                    type="button"
+                    wire:click="{{ $activeTab === 'list' ? 'openCreateCategory' : 'openCreateRecurring' }}"
+                    class="btn btn-primary min-h-10 w-10 shrink-0 px-0"
+                    aria-label="Tambah"
+                >
+                    <x-icon name="plus" :size="20" :stroke-width="2.5" />
+                </button>
+            @endif
         </div>
 
-        <div class="relative">
-            <input
-                type="text"
-                placeholder="Cari..."
-                wire:model.live.debounce.250ms="search"
-                class="field pl-10 font-sans"
-            >
-            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">
-                <x-icon name="search" :size="16" />
-            </span>
-        </div>
+        @if ($activeTab !== 'profile')
+            <div class="relative">
+                <input
+                    type="text"
+                    placeholder="Cari..."
+                    wire:model.live.debounce.250ms="search"
+                    class="field pl-10 font-sans"
+                >
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">
+                    <x-icon name="search" :size="16" />
+                </span>
+            </div>
+        @endif
 
         <div class="mt-3 flex border border-line bg-surface p-1">
             <button
@@ -62,6 +66,14 @@
             >
                 <x-icon name="repeat" :size="13" :stroke-width="2.5" />
                 Rutin
+            </button>
+            <button
+                type="button"
+                wire:click="setTab('profile')"
+                class="flex flex-1 items-center justify-center gap-2 py-2.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors {{ $activeTab === 'profile' ? 'bg-ink text-paper' : 'text-muted hover:text-ink' }}"
+            >
+                <x-icon name="calendar" :size="13" :stroke-width="2.5" />
+                Profil
             </button>
         </div>
     </header>
@@ -147,7 +159,7 @@
                     </div>
                 @endforelse
             </div>
-        @else
+        @elseif ($activeTab === 'recurring')
             <div class="space-y-3">
                 @forelse ($recurringTransactions as $recurring)
                     @php
@@ -225,6 +237,46 @@
                     </div>
                 @endforelse
             </div>
+        @else
+            <form wire:submit="savePayday" class="panel space-y-5 p-4">
+                <div class="flex items-center gap-3">
+                    <div class="icon-box shrink-0" style="background-color: #3B82F615; color: #3B82F6;">
+                        <x-icon name="calendar" :size="18" />
+                    </div>
+                    <div class="min-w-0">
+                        <h4 class="truncate text-sm font-semibold uppercase tracking-tight text-ink">Tanggal gajian</h4>
+                        <p class="truncate font-mono text-[9px] uppercase tracking-[0.08em] text-muted">Awal siklus keuangan bulanan</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="field-label" for="profile-payday">Tanggal gajian</label>
+                    <select id="profile-payday" wire:model="payday" class="field cursor-pointer">
+                        @for ($day = 1; $day <= 31; $day++)
+                            <option value="{{ $day }}">Tanggal {{ $day }}</option>
+                        @endfor
+                    </select>
+                    @error('payday')
+                        <p class="mt-1 font-mono text-[10px] text-danger">{{ $message }}</p>
+                    @enderror
+                    <p class="mt-2 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+                        Tanggal 29–31 otomatis menyesuaikan bulan yang lebih pendek.
+                    </p>
+                </div>
+
+                <div class="border border-line bg-surface-alt p-3">
+                    <p class="font-mono text-[9px] uppercase tracking-[0.08em] text-muted">Siklus aktif saat ini</p>
+                    <p class="mt-1 font-serif text-base font-semibold text-ink">{{ $cycle['label'] }}</p>
+                </div>
+
+                <button type="submit" wire:loading.attr="disabled" wire:target="savePayday" class="btn btn-primary w-full">
+                    <span wire:loading.remove wire:target="savePayday" class="inline-flex items-center gap-2">
+                        <x-icon name="check-circle-2" :size="18" :stroke-width="2.5" />
+                        Simpan tanggal gajian
+                    </span>
+                    <span wire:loading wire:target="savePayday">Menyimpan...</span>
+                </button>
+            </form>
         @endif
     </div>
 
