@@ -41,84 +41,165 @@ window.closeRecurringModal = () => {
     }
 };
 
-let pendingPaymentForm = null;
-let confirmPaymentTrigger = null;
+let confirmResolver = null;
+let confirmTrigger = null;
 
-window.closeConfirmPayment = () => {
-    const modal = document.getElementById('confirm-payment-modal');
-    if (!modal || modal.classList.contains('hidden')) {
+function finishConfirm(result) {
+    const modal = document.getElementById('confirm-modal');
+    if (!modal || !confirmResolver) {
         return;
     }
+
+    const resolve = confirmResolver;
+    confirmResolver = null;
 
     modal.classList.add('hidden');
     modal.style.display = 'none';
-    pendingPaymentForm = null;
 
-    if (confirmPaymentTrigger && typeof confirmPaymentTrigger.focus === 'function') {
-        confirmPaymentTrigger.focus();
+    if (confirmTrigger && typeof confirmTrigger.focus === 'function') {
+        confirmTrigger.focus();
     }
-    confirmPaymentTrigger = null;
-};
+    confirmTrigger = null;
 
-function openConfirmPayment(form, trigger) {
-    const modal = document.getElementById('confirm-payment-modal');
-    if (!modal) {
-        return false;
-    }
-
-    pendingPaymentForm = form;
-    confirmPaymentTrigger = trigger || document.activeElement;
-
-    const note = document.getElementById('confirm-payment-note');
-    const amount = document.getElementById('confirm-payment-amount');
-    if (note) {
-        note.textContent = form.dataset.note || 'Tagihan rutin';
-    }
-    if (amount) {
-        amount.textContent = form.dataset.amount || '';
-    }
-
-    modal.classList.remove('hidden');
-    modal.style.display = 'flex';
-    document.getElementById('confirm-payment-cancel')?.focus();
-
-    return true;
+    resolve(result);
 }
 
-function initPaymentConfirmModal() {
-    if (!document.getElementById('confirm-payment-modal')) {
+window.duitkuCloseConfirm = () => {
+    finishConfirm(false);
+};
+
+window.duitkuConfirm = (options = {}) => {
+    const modal = document.getElementById('confirm-modal');
+    if (!modal) {
+        return Promise.resolve(window.confirm(options.message || options.title || 'Lanjutkan?'));
+    }
+
+    if (confirmResolver) {
+        finishConfirm(false);
+    }
+
+    return new Promise((resolve) => {
+        const tone = options.tone === 'danger' ? 'danger' : 'primary';
+        const title = document.getElementById('confirm-modal-title');
+        const message = document.getElementById('confirm-modal-message');
+        const cancel = document.getElementById('confirm-modal-cancel');
+        const confirm = document.getElementById('confirm-modal-confirm');
+        const primaryIcon = document.getElementById('confirm-modal-icon-primary');
+        const dangerIcon = document.getElementById('confirm-modal-icon-danger');
+
+        confirmResolver = resolve;
+        confirmTrigger = document.activeElement;
+
+        if (title) {
+            title.textContent = options.title || 'Konfirmasi';
+        }
+        if (message) {
+            message.textContent = options.message || '';
+        }
+        if (cancel) {
+            cancel.textContent = options.cancelLabel || 'Batal';
+        }
+        if (confirm) {
+            confirm.textContent = options.confirmLabel || 'Ya, lanjutkan';
+            confirm.classList.toggle('btn-primary', tone !== 'danger');
+            confirm.classList.toggle('btn-danger', tone === 'danger');
+        }
+        if (primaryIcon) {
+            primaryIcon.style.display = tone === 'danger' ? 'none' : 'flex';
+        }
+        if (dangerIcon) {
+            dangerIcon.style.display = tone === 'danger' ? 'flex' : 'none';
+        }
+
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+        cancel?.focus();
+    });
+};
+
+function confirmOptionsFromElement(element) {
+    return {
+        title: element.dataset.confirmTitle || 'Konfirmasi',
+        message: element.dataset.confirmMessage || '',
+        confirmLabel: element.dataset.confirmLabel || 'Ya, lanjutkan',
+        cancelLabel: element.dataset.confirmCancelLabel || 'Batal',
+        tone: element.dataset.confirmTone || 'primary',
+    };
+}
+
+function initConfirmDialog() {
+    const modal = document.getElementById('confirm-modal');
+    if (!modal) {
         return;
     }
 
-    document.addEventListener('submit', (event) => {
-        const form = event.target;
-        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm-payment')) {
-            return;
-        }
-
-        event.preventDefault();
-        if (!openConfirmPayment(form, event.submitter || document.activeElement)) {
-            form.submit();
-        }
+    document.getElementById('confirm-modal-cancel')?.addEventListener('click', () => {
+        window.duitkuCloseConfirm();
     });
 
-    document.getElementById('confirm-payment-cancel')?.addEventListener('click', () => {
-        window.closeConfirmPayment();
-    });
-
-    document.getElementById('confirm-payment-submit')?.addEventListener('click', () => {
-        if (!pendingPaymentForm) {
-            return;
-        }
-
-        const form = pendingPaymentForm;
-        window.closeConfirmPayment();
-        HTMLFormElement.prototype.submit.call(form);
+    document.getElementById('confirm-modal-confirm')?.addEventListener('click', () => {
+        finishConfirm(true);
     });
 
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
-            window.closeConfirmPayment();
+            window.duitkuCloseConfirm();
+        }
+    });
+
+    document.addEventListener('submit', async (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm')) {
+            return;
+        }
+
+        event.preventDefault();
+        if (form.dataset.confirmBusy === 'true') {
+            return;
+        }
+
+        form.dataset.confirmBusy = 'true';
+        const confirmed = await window.duitkuConfirm(confirmOptionsFromElement(form));
+        delete form.dataset.confirmBusy;
+
+        if (confirmed) {
+            HTMLFormElement.prototype.submit.call(form);
+        }
+    });
+
+    document.addEventListener('click', async (event) => {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        const trigger = event.target.closest('[data-confirm-wire]');
+        if (!trigger || trigger.dataset.confirmBusy === 'true') {
+            return;
+        }
+
+        event.preventDefault();
+        trigger.dataset.confirmBusy = 'true';
+
+        const confirmed = await window.duitkuConfirm(confirmOptionsFromElement(trigger));
+        delete trigger.dataset.confirmBusy;
+
+        if (!confirmed) {
+            return;
+        }
+
+        const componentElement = trigger.closest('[wire\\:id]');
+        const componentId = componentElement?.getAttribute('wire:id');
+        const component = componentId && window.Livewire ? window.Livewire.find(componentId) : null;
+        if (!component) {
+            return;
+        }
+
+        const action = trigger.dataset.confirmWire;
+        const arg = trigger.dataset.confirmArg;
+        if (arg !== undefined && arg !== '') {
+            component.call(action, arg);
+        } else {
+            component.call(action);
         }
     });
 }
@@ -183,10 +264,10 @@ window.loadAiCoach = async () => {
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
-        initPaymentConfirmModal();
+        initConfirmDialog();
         window.loadAiCoach();
     });
 } else {
-    initPaymentConfirmModal();
+    initConfirmDialog();
     window.loadAiCoach();
 }

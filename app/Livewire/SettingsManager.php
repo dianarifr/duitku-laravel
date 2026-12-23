@@ -39,8 +39,6 @@ class SettingsManager extends Component
 
     public string $categoryBudget = '';
 
-    public ?string $deleteCategoryId = null;
-
     public bool $showRecurringModal = false;
 
     public ?string $editingRecurringId = null;
@@ -56,8 +54,6 @@ class SettingsManager extends Component
     public string $recurringPaymentMethod = 'transfer';
 
     public string $recurringCategorySearch = '';
-
-    public ?string $deleteRecurringId = null;
 
     public string $payday = '1';
 
@@ -166,27 +162,11 @@ class SettingsManager extends Component
         $this->resetCategoryForm();
     }
 
-    public function openDeleteCategory(string $categoryId): void
+    public function deleteCategory(string $categoryId): void
     {
         $category = Category::query()->forUser(auth()->user())->findOrFail($categoryId);
-        $this->deleteCategoryId = $category->id;
-    }
-
-    public function cancelDeleteCategory(): void
-    {
-        $this->deleteCategoryId = null;
-    }
-
-    public function deleteCategory(): void
-    {
-        if (! $this->deleteCategoryId) {
-            return;
-        }
-
-        $category = Category::query()->forUser(auth()->user())->findOrFail($this->deleteCategoryId);
         $category->delete();
 
-        $this->deleteCategoryId = null;
         $this->notify('Kategori telah dihapus dari daftar.');
     }
 
@@ -271,27 +251,11 @@ class SettingsManager extends Component
         $this->notify($recurring->is_active ? 'Tagihan rutin diaktifkan kembali.' : 'Tagihan rutin dinonaktifkan sementara.');
     }
 
-    public function openDeleteRecurring(string $recurringId): void
+    public function deleteRecurring(string $recurringId): void
     {
         $recurring = RecurringTransaction::query()->forUser(auth()->user())->findOrFail($recurringId);
-        $this->deleteRecurringId = $recurring->id;
-    }
-
-    public function cancelDeleteRecurring(): void
-    {
-        $this->deleteRecurringId = null;
-    }
-
-    public function deleteRecurring(): void
-    {
-        if (! $this->deleteRecurringId) {
-            return;
-        }
-
-        $recurring = RecurringTransaction::query()->forUser(auth()->user())->findOrFail($this->deleteRecurringId);
         $recurring->delete();
 
-        $this->deleteRecurringId = null;
         $this->notify('Pengingat tagihan rutin telah dihapus.');
     }
 

@@ -145,7 +145,12 @@
 
                         <button
                             type="button"
-                            wire:click="openDeleteCategory('{{ $category->id }}')"
+                            data-confirm-wire="deleteCategory"
+                            data-confirm-arg="{{ $category->id }}"
+                            data-confirm-title="Hapus kategori?"
+                            data-confirm-message="Kategori {{ $category->name }} akan dihapus dari daftar."
+                            data-confirm-label="Hapus"
+                            data-confirm-tone="danger"
                             class="mt-4 flex w-full items-center justify-center gap-2 border border-line py-2.5 font-mono text-[9px] uppercase tracking-[0.08em] text-danger transition-colors hover:bg-surface-alt active:scale-[0.99]"
                         >
                             <x-icon name="trash-2" :size="12" :stroke-width="2.5" />
@@ -223,7 +228,12 @@
 
                         <button
                             type="button"
-                            wire:click="openDeleteRecurring('{{ $recurring->id }}')"
+                            data-confirm-wire="deleteRecurring"
+                            data-confirm-arg="{{ $recurring->id }}"
+                            data-confirm-title="Hapus tagihan rutin?"
+                            data-confirm-message="Pengingat bulanan {{ $recurring->note }} akan dihentikan."
+                            data-confirm-label="Hapus"
+                            data-confirm-tone="danger"
                             class="flex w-full items-center justify-center gap-2 border border-line py-2.5 font-mono text-[9px] uppercase tracking-[0.08em] text-danger transition-colors hover:bg-surface-alt active:scale-[0.99]"
                         >
                             <x-icon name="trash-2" :size="12" :stroke-width="2.5" />
@@ -393,26 +403,6 @@
         </div>
     @endif
 
-    @if ($deleteCategoryId)
-        <div class="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-5" wire:click.self="cancelDeleteCategory">
-            <div class="w-full max-w-xs border border-line bg-surface p-6 text-center">
-                <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-surface-alt text-danger">
-                    <x-icon name="trash-2" :size="26" />
-                </div>
-                <h3 class="mb-2 font-serif text-xl font-semibold text-ink">Hapus kategori?</h3>
-                <p class="mb-6 font-mono text-[10px] uppercase leading-relaxed tracking-[0.06em] text-muted">
-                    Kategori akan dihapus dari daftar.
-                </p>
-                <div class="flex gap-2.5">
-                    <button type="button" wire:click="cancelDeleteCategory" class="btn flex-1 text-xs">Batal</button>
-                    <button type="button" wire:click="deleteCategory" wire:loading.attr="disabled" wire:target="deleteCategory" class="btn btn-danger flex-1 text-xs">
-                        Hapus
-                    </button>
-                </div>
-            </div>
-        </div>
-    @endif
-
     @if ($showRecurringModal)
         <div class="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" wire:click.self="closeRecurringModal">
             <div class="custom-scrollbar max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-xs border border-line bg-surface p-6 sm:rounded-xs">
@@ -544,26 +534,6 @@
                         <span wire:loading wire:target="saveRecurring">Menyimpan...</span>
                     </button>
                 </form>
-            </div>
-        </div>
-    @endif
-
-    @if ($deleteRecurringId)
-        <div class="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-5" wire:click.self="cancelDeleteRecurring">
-            <div class="w-full max-w-xs border border-line bg-surface p-6 text-center">
-                <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-surface-alt text-danger">
-                    <x-icon name="repeat" :size="26" />
-                </div>
-                <h3 class="mb-2 font-serif text-xl font-semibold text-ink">Hapus tagihan rutin?</h3>
-                <p class="mb-6 font-mono text-[10px] uppercase leading-relaxed tracking-[0.06em] text-muted">
-                    Pengingat bulanan akan dihentikan.
-                </p>
-                <div class="flex gap-2.5">
-                    <button type="button" wire:click="cancelDeleteRecurring" class="btn flex-1 text-xs">Batal</button>
-                    <button type="button" wire:click="deleteRecurring" wire:loading.attr="disabled" wire:target="deleteRecurring" class="btn btn-danger flex-1 text-xs">
-                        Hapus
-                    </button>
-                </div>
             </div>
         </div>
     @endif

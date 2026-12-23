@@ -310,7 +310,14 @@ class LaporanTest extends TestCase
             ->get(route('laporan'))
             ->assertOk()
             ->assertSee(route('transaksi.edit', $regular->id))
-            ->assertSee(route('mutasi.edit', $mutation->id));
+            ->assertSee(route('mutasi.edit', $mutation->id))
+            ->assertDontSee('onsubmit="return confirm', false)
+            ->assertSee('data-confirm-title="Hapus transaksi ini?"', false)
+            ->assertSee('data-confirm-title="Hapus kedua sisi transaksi mutasi ini?"', false)
+            ->assertSee('data-confirm-message="Catatan ini akan dihapus dari riwayat dan tidak dapat dibatalkan."', false)
+            ->assertSee('data-confirm-label="Hapus"', false)
+            ->assertSee('data-confirm-tone="danger"', false)
+            ->assertSee('id="confirm-modal"', false);
     }
 
     public function test_hapus_transaksi_sendiri_dan_tolak_transaksi_user_lain(): void

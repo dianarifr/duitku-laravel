@@ -241,7 +241,11 @@
                         <form
                             method="POST"
                             action="{{ route('transaksi.destroy', array_merge(['transaction' => $trx->id], $filterQuery)) }}"
-                            onsubmit="return confirm('{{ $isMutation ? 'Hapus kedua sisi transaksi mutasi ini?' : 'Hapus transaksi ini?' }} Catatan ini akan dihapus dari riwayat dan tidak dapat dibatalkan.')"
+                            data-confirm
+                            data-confirm-title="{{ $isMutation ? 'Hapus kedua sisi transaksi mutasi ini?' : 'Hapus transaksi ini?' }}"
+                            data-confirm-message="Catatan ini akan dihapus dari riwayat dan tidak dapat dibatalkan."
+                            data-confirm-label="Hapus"
+                            data-confirm-tone="danger"
                         >
                             @csrf
                             @method('DELETE')

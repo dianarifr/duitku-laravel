@@ -25,6 +25,7 @@
 
     @include('partials.bottom-nav')
     @include('partials.action-hub')
+    @include('partials.confirm-modal')
     @livewireScripts
 </body>
 </html>

@@ -213,6 +213,9 @@ class MutationFormTest extends TestCase
         $this->actingAs($user);
 
         Livewire::test(MutationForm::class, ['transaction' => $out->id])
+            ->assertSee('data-confirm-wire="delete"', false)
+            ->assertSee('data-confirm-tone="danger"', false)
+            ->assertDontSee('wire:confirm', false)
             ->call('delete')
             ->assertRedirect(route('laporan'));
 

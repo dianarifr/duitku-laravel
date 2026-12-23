@@ -66,12 +66,11 @@ class RecurringPaymentTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertDontSee('onsubmit="return confirm', false)
-            ->assertSee('data-confirm-payment', false)
-            ->assertSee('data-note="Internet"', false)
-            ->assertSee('data-amount="Rp 300.000"', false)
-            ->assertSee('id="confirm-payment-modal"', false)
-            ->assertSee('Catat tagihan ini?')
-            ->assertSee('Ya, catat');
+            ->assertSee('data-confirm-title="Catat tagihan ini?"', false)
+            ->assertSee('data-confirm-message="Internet sebesar Rp 300.000 akan dicatat sebagai pengeluaran hari ini."', false)
+            ->assertSee('data-confirm-label="Ya, catat"', false)
+            ->assertSee('data-confirm-tone="primary"', false)
+            ->assertSee('id="confirm-modal"', false);
     }
 
     public function test_bayar_tagihan_rutin_membuat_transaksi_pengeluaran(): void

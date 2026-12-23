@@ -94,6 +94,10 @@ class SettingsManagerTest extends TestCase
 
         Livewire::test(SettingsManager::class)
             ->assertSee('Makan & Minuman')
+            ->assertSee('data-confirm-wire="deleteCategory"', false)
+            ->assertSee('data-confirm-tone="danger"', false)
+            ->assertDontSee('openDeleteCategory', false)
+            ->assertDontSee('cancelDeleteCategory', false)
             ->set('search', 'Makan')
             ->assertSee('Makan & Minuman')
             ->assertDontSee('Kategori Siti')
@@ -101,6 +105,7 @@ class SettingsManagerTest extends TestCase
             ->call('setTab', 'recurring')
             ->assertSet('activeTab', 'recurring')
             ->assertSee('Internet rumah')
+            ->assertSee('data-confirm-wire="deleteRecurring"', false)
             ->set('search', 'Tidak ada')
             ->assertSee('Tagihan tidak ditemukan.');
     }
@@ -201,12 +206,7 @@ class SettingsManagerTest extends TestCase
             ->assertNotFound();
 
         Livewire::test(SettingsManager::class)
-            ->call('openDeleteCategory', $categoryB->id)
-            ->assertNotFound();
-
-        Livewire::test(SettingsManager::class)
-            ->set('deleteCategoryId', $categoryB->id)
-            ->call('deleteCategory')
+            ->call('deleteCategory', $categoryB->id)
             ->assertNotFound();
 
         $this->assertDatabaseHas('categories', [
@@ -226,10 +226,7 @@ class SettingsManagerTest extends TestCase
         $this->actingAs($user);
 
         Livewire::test(SettingsManager::class)
-            ->call('openDeleteCategory', $category->id)
-            ->assertSet('deleteCategoryId', $category->id)
-            ->call('deleteCategory')
-            ->assertSet('deleteCategoryId', null)
+            ->call('deleteCategory', $category->id)
             ->assertSet('feedback', 'Kategori telah dihapus dari daftar.');
 
         $this->assertSoftDeleted('categories', ['id' => $category->id]);
@@ -298,10 +295,8 @@ class SettingsManagerTest extends TestCase
         $this->assertTrue($recurring->fresh()->is_active);
 
         Livewire::test(SettingsManager::class)
-            ->call('openDeleteRecurring', $recurring->id)
-            ->assertSet('deleteRecurringId', $recurring->id)
-            ->call('deleteRecurring')
-            ->assertSet('deleteRecurringId', null);
+            ->call('deleteRecurring', $recurring->id)
+            ->assertSet('feedback', 'Pengingat tagihan rutin telah dihapus.');
 
         $this->assertDatabaseMissing('recurring_transactions', ['id' => $recurring->id]);
         $this->assertSame(0, RecurringTransaction::query()->count());
@@ -424,12 +419,7 @@ class SettingsManagerTest extends TestCase
             ->assertNotFound();
 
         Livewire::test(SettingsManager::class)
-            ->call('openDeleteRecurring', $recurringB->id)
-            ->assertNotFound();
-
-        Livewire::test(SettingsManager::class)
-            ->set('deleteRecurringId', $recurringB->id)
-            ->call('deleteRecurring')
+            ->call('deleteRecurring', $recurringB->id)
             ->assertNotFound();
 
         $this->assertDatabaseHas('recurring_transactions', [

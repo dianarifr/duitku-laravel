@@ -133,10 +133,11 @@
         @if ($isEditing)
             <button
                 type="button"
-                wire:click="delete"
-                wire:loading.attr="disabled"
-                wire:target="delete"
-                wire:confirm="Hapus kedua sisi transaksi mutasi ini? Catatan ini akan dihapus dari riwayat dan tidak dapat dibatalkan."
+                data-confirm-wire="delete"
+                data-confirm-title="Hapus kedua sisi transaksi mutasi ini?"
+                data-confirm-message="Catatan ini akan dihapus dari riwayat dan tidak dapat dibatalkan."
+                data-confirm-label="Hapus"
+                data-confirm-tone="danger"
                 class="flex w-full items-center justify-center gap-2 border border-line py-3 font-mono text-[9px] uppercase tracking-[0.08em] text-danger transition-colors hover:bg-surface-alt active:scale-[0.99]"
             >
                 <x-icon name="trash-2" :size="12" :stroke-width="2.5" />
