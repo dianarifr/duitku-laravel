@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6f3ec" id="theme-color-meta">
+    @include('partials.pwa-head')
     <title>Masuk ke Duitku</title>
     <script>
         (function () {

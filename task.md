@@ -1,6 +1,6 @@
 # Task Duitku (Laravel)
 
-Status terakhir: Task 1 sampai Task 8 selesai; Task 9 belum dikerjakan.
+Status terakhir: Task 1 sampai Task 9 selesai.
 
 ## Task 1 — Fondasi & Dashboard nyata — `[x] SELESAI`
 - [x] Laravel 13 + MySQL + migrasi skema + impor data Supabase (users, profiles, categories, transactions, recurring_transactions).
@@ -55,5 +55,6 @@ Status terakhir: Task 1 sampai Task 8 selesai; Task 9 belum dikerjakan.
 - [x] Hapus/migrasikan test dummy, update test end-to-end dengan data real.
 - Catatan: `DummyPageController`, view dummy (`kategori`, `transaksi`, `mutasi`), dan komponen `page-header` yang tidak terpakai sudah dihapus. `PreviewPagesTest` dimigrasikan menjadi `AppPagesTest` yang menguji halaman login serta seluruh halaman utama memakai data nyata dan isolasi antar-user.
 
-## Task 9 — PWA (opsional) — `[ ] BELUM`
-- [ ] Manifest + service worker (bypass `/livewire/update`, POST, logout), ikon.
+## Task 9 — PWA (opsional) — `[x] SELESAI`
+- [x] Manifest + service worker (bypass `/livewire/update`, POST, logout), ikon.
+- Catatan: `public/manifest.webmanifest` + ikon PNG 192/512/maskable/apple-touch + `favicon.ico`; `public/sw.js` hanya meng-cache aset statis `/build/assets` & `/icons`, navigasi network-only dengan fallback `public/offline.html`, dan bypass non-GET, `/livewire*`, `/logout`, `/auth*`, `/ai-coach`, serta header `X-Livewire`. Registrasi SW di `app.js`, head PWA dipasang lewat `partials/pwa-head` di layout aplikasi & halaman login, diuji di `PwaTest`.

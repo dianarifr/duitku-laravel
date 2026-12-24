@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f3ec">
+    <title>Duitku — Offline</title>
+    <script>
+        (function () {
+            var theme = localStorage.getItem('duitku.theme') || 'light';
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
+    <style>
+        :root {
+            --paper: #f6f3ec;
+            --surface: #fffdf8;
+            --ink: #17150f;
+            --muted: #6a6152;
+            --line: #d9d2c2;
+            --accent: #a83c1d;
+            --accent-ink: #fffdf8;
+        }
+
+        :root[data-theme="dark"] {
+            --paper: #14130f;
+            --surface: #1c1a15;
+            --ink: #ece6d8;
+            --muted: #9c9382;
+            --line: #37322a;
+            --accent: #e47a4b;
+            --accent-ink: #1a1813;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        main {
+            width: 100%;
+            max-width: 420px;
+            padding: 32px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-family: ui-serif, Georgia, "Times New Roman", serif;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        p {
+            margin: 0 0 24px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        button {
+            width: 100%;
+            min-height: 44px;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            background: var(--accent);
+            color: var(--accent-ink);
+            font: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Tidak ada koneksi</h1>
+        <p>Duitku butuh koneksi internet untuk mengambil data kas terbaru. Periksa jaringanmu lalu coba lagi.</p>
+        <button type="button" onclick="window.location.reload()">Coba lagi</button>
+    </main>
+</body>
+</html>
