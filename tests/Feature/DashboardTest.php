@@ -89,6 +89,24 @@ class DashboardTest extends TestCase
         $this->assertSame('2026-12-22', $data['pending_recurring'][0]['due_date']);
     }
 
+    public function test_dashboard_memakai_tanggal_hari_ini_wib(): void
+    {
+        Carbon::setTestNow('2026-12-25 05:00:00');
+
+        $user = $this->makeUser('Budi', 'budi@example.com', 25);
+        $category = Category::create(['user_id' => $user->id, 'name' => 'Makan', 'type' => 'pengeluaran', 'icon' => '🍔', 'color' => '#3B82F6', 'budget' => 0]);
+
+        Transaction::create(['user_id' => $user->id, 'category_id' => $category->id, 'amount' => 50000, 'note' => 'Sarapan', 'date' => '2026-12-25', 'type' => 'pengeluaran', 'payment_method' => 'cash']);
+
+        $data = app(DashboardService::class)->forUser($user);
+
+        $this->assertTrue($data['has_input_today']);
+        $this->assertSame('2026-12-25', $data['period']['start']);
+        $this->assertSame('2027-01-24', $data['period']['end']);
+        $this->assertSame(31, $data['payday_progress']['days_left']);
+        $this->assertEqualsWithDelta(0, $data['payday_progress']['progress'], 0.01);
+    }
+
     public function test_modal_tagihan_rutin_muncul_saat_ada_yang_jatuh_tempo(): void
     {
         Carbon::setTestNow('2026-12-23 10:00:00');
