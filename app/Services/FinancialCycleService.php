@@ -45,7 +45,7 @@ class FinancialCycleService
     /**
      * Progres siklus gaji untuk ditampilkan di dashboard.
      *
-     * @return array{progress:float,days_left:int,total_days:int,days_passed:int,start_label:string,end_label:string,status:array{msg:string,color:string,text:string,icon:string}}
+     * @return array{progress:float,days_left:int,total_days:int,days_passed:int,start_label:string,end_label:string,today_label:string,status:array{msg:string,color:string,text:string,icon:string}}
      */
     public function progress(int $payday = 1, ?CarbonInterface $now = null): array
     {
@@ -76,6 +76,7 @@ class FinancialCycleService
             'days_passed' => $daysPassed,
             'start_label' => $start->locale('id')->translatedFormat('j M'),
             'end_label' => $nextPayday->locale('id')->translatedFormat('j M'),
+            'today_label' => $today->locale('id')->translatedFormat('j M'),
             'status' => $status,
         ];
     }

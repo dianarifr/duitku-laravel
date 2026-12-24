@@ -105,6 +105,7 @@ class DashboardTest extends TestCase
         $this->assertSame('2027-01-24', $data['period']['end']);
         $this->assertSame(31, $data['payday_progress']['days_left']);
         $this->assertEqualsWithDelta(0, $data['payday_progress']['progress'], 0.01);
+        $this->assertSame('25 Des', $data['payday_progress']['today_label']);
     }
 
     public function test_modal_tagihan_rutin_muncul_saat_ada_yang_jatuh_tempo(): void

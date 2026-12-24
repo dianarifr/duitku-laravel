@@ -55,5 +55,6 @@ class FinancialCycleServiceTest extends TestCase
         $this->assertSame(31, $progress['total_days']);
         $this->assertEqualsWithDelta(80.645, $progress['progress'], 0.01);
         $this->assertSame('31 Des', $progress['end_label']);
+        $this->assertSame('25 Des', $progress['today_label']);
     }
 }

@@ -88,6 +88,7 @@ class DashboardService
                 'days_left' => $progress['days_left'],
                 'start_label' => $progress['start_label'],
                 'end_label' => $progress['end_label'],
+                'today_label' => $progress['today_label'],
                 'status' => $progress['status'],
             ],
         ];

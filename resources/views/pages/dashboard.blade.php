@@ -131,7 +131,7 @@
             <h3 class="section-label">Progres siklus gajian</h3>
             <div class="flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.06em] text-muted">
                 <x-icon name="calendar" :size="10" />
-                Target: {{ $progress['end_label'] }}
+                Hari ini: {{ $progress['today_label'] }}
             </div>
         </div>
 
