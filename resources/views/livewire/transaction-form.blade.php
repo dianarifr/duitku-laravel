@@ -48,7 +48,8 @@
                     type="text"
                     inputmode="numeric"
                     placeholder="0"
-                    wire:model.live="amount"
+                    data-currency-input
+                    wire:model.blur="amount"
                     @if (! $isEditing) autofocus @endif
                     class="w-full bg-transparent font-serif text-4xl font-semibold tracking-tight text-ink outline-none placeholder:text-muted/50"
                 >

@@ -56,12 +56,15 @@ class TransactionFormTest extends TestCase
             ->get(route('transaksi.baru'))
             ->assertOk()
             ->assertSee('Catat pengeluaran')
-            ->assertSee('Nominal transaksi');
+            ->assertSee('Nominal transaksi')
+            ->assertSee('data-currency-input', false)
+            ->assertSee('wire:model.blur="amount"', false);
 
         $this->actingAs($user)
             ->get(route('transaksi.baru', ['type' => 'pemasukan']))
             ->assertOk()
-            ->assertSee('Catat pemasukan');
+            ->assertSee('Catat pemasukan')
+            ->assertSee('data-currency-input', false);
     }
 
     public function test_buat_transaksi_pengeluaran(): void

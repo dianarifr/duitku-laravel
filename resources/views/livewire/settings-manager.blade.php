@@ -367,7 +367,8 @@
                                 id="category-budget"
                                 type="text"
                                 inputmode="numeric"
-                                wire:model.live="categoryBudget"
+                                data-currency-input
+                                wire:model.blur="categoryBudget"
                                 placeholder="Rp 0"
                                 class="field font-sans"
                             >
@@ -429,7 +430,8 @@
                                 id="recurring-amount"
                                 type="text"
                                 inputmode="numeric"
-                                wire:model.live="recurringAmount"
+                                data-currency-input
+                                wire:model.blur="recurringAmount"
                                 class="field font-sans"
                                 placeholder="Rp 0"
                                 required

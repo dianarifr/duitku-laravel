@@ -1,3 +1,5 @@
+import AutoNumeric from 'autonumeric';
+
 // Tema terang/gelap mengikuti preferensi tersimpan (sama seperti versi React).
 function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
@@ -378,14 +380,68 @@ window.loadAiCoach = async () => {
     }
 };
 
+const currencyInputOptions = {
+    digitGroupSeparator: '.',
+    decimalCharacter: ',',
+    decimalPlaces: 0,
+    allowDecimalPadding: false,
+    emptyInputBehavior: 'null',
+    minimumValue: '0',
+    modifyValueOnWheel: false,
+    modifyValueOnUpDownArrow: false,
+    onInvalidPaste: 'ignore',
+    watchExternalChanges: true,
+};
+
+function initCurrencyInputs(root = document) {
+    const inputs = [];
+
+    if (root instanceof Element && root.matches('[data-currency-input]')) {
+        inputs.push(root);
+    }
+    if (root.querySelectorAll) {
+        inputs.push(...root.querySelectorAll('[data-currency-input]'));
+    }
+
+    inputs.forEach((element) => {
+        if (!(element instanceof HTMLInputElement) || AutoNumeric.isManagedByAutoNumeric(element)) {
+            return;
+        }
+
+        new AutoNumeric(element, currencyInputOptions);
+    });
+}
+
+function observeCurrencyInputs() {
+    initCurrencyInputs();
+
+    if (!document.body) {
+        return;
+    }
+
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            mutation.addedNodes.forEach((node) => {
+                if (node instanceof Element && (node.matches('[data-currency-input]') || node.querySelector('[data-currency-input]'))) {
+                    window.requestAnimationFrame(() => initCurrencyInputs(node));
+                }
+            });
+        });
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+}
+
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         initConfirmDialog();
         initToastEvents();
+        observeCurrencyInputs();
         window.loadAiCoach();
     });
 } else {
     initConfirmDialog();
     initToastEvents();
+    observeCurrencyInputs();
     window.loadAiCoach();
 }

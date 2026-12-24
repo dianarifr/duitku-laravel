@@ -87,7 +87,9 @@ class MutationFormTest extends TestCase
             ->get(route('mutasi.baru'))
             ->assertOk()
             ->assertSee('Mutasi saldo')
-            ->assertSee('Nominal mutasi');
+            ->assertSee('Nominal mutasi')
+            ->assertSee('data-currency-input', false)
+            ->assertSee('wire:model.blur="amount"', false);
     }
 
     public function test_buat_mutasi_menyimpan_dua_baris_dengan_related_id_sama(): void
