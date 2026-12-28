@@ -1,8 +1,8 @@
-const CACHE_NAME = 'duitku-static-v1';
+const CACHE_NAME = 'duitku-static-v2';
 
 const PRECACHE_URLS = [
     '/offline.html',
-    '/manifest.webmanifest',
+    '/manifest.json',
     '/favicon.ico',
     '/icons/icon-192.png',
     '/icons/icon-512.png',

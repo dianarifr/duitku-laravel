@@ -12,7 +12,7 @@ class PwaTest extends TestCase
 
     public function test_manifest_dan_aset_pwa_valid(): void
     {
-        $manifestPath = public_path('manifest.webmanifest');
+        $manifestPath = public_path('manifest.json');
         $this->assertFileExists($manifestPath);
 
         $manifest = json_decode((string) file_get_contents($manifestPath), true);
@@ -59,7 +59,7 @@ class PwaTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('/manifest.webmanifest', false)
+            ->assertSee('/manifest.json', false)
             ->assertSee('/icons/apple-touch-icon.png', false)
             ->assertSee('name="mobile-web-app-capable"', false);
 
@@ -73,7 +73,7 @@ class PwaTest extends TestCase
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('/manifest.webmanifest', false)
+            ->assertSee('/manifest.json', false)
             ->assertSee('/icons/apple-touch-icon.png', false);
     }
 }
